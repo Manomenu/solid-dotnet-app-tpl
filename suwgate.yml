@@ -11,6 +11,11 @@ settings:
         command: just api-types
       - path: "**/contract/openapi.json"
         command: just api-types
+steps:
+  configure:
+    criteria-ran:
+      settings:
+        boundaryOnly: true
 dev:
   name: myapp
   ports:

@@ -26,7 +26,7 @@ CLAUDE.local.md
 .vscode/*.log
 docs/visual/plan/
 docs/visual/recap/
-docs/visual/deviation/
+docs/visual/proof/
 docs/visual/qa/
 docs/visual/guardrails/
 docs/visual/review/

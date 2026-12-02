@@ -577,6 +577,9 @@
           "Suwbackkit.Server": "[0.5.2, )"
         }
       },
+      "myapp.twins": {
+        "type": "Project"
+      },
       "Dapper": {
         "type": "CentralTransitive",
         "requested": "[2.1.100, )",

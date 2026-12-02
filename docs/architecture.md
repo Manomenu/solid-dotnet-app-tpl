@@ -5,9 +5,11 @@
 One line per top-level path (at most 300 characters each). suwgate's `repository-layout` guard reads these
 lines: a new top-level folder needs its line here, a deleted one loses it.
 
-- `Myapp.slnx` — the .NET solution: the server and its tests.
+- `Myapp.slnx` — the .NET solution: the server, the twins and their tests.
 - `Myapp.Server/` — the HTTP API (ASP.NET Core minimal APIs, Dapper with hand-written SQL) on NuGet `Suwbackkit.Server` and `Suwbackkit.Postgres`. One folder and namespace per feature: `Api/` wires the routes, `Notes/` is the example feature.
 - `Myapp.Server/Database/Migrations/up/` — numbered SQL migrations, applied at start-up by `Suwbackkit.Postgres` (grate) and never edited afterwards.
+- `Myapp.Twins/` — the digital twins of external services, an ASP.NET minimal API run on its own (`just twin`) and hosted in-process by the tests; one folder per service (`Slack/` is the example), `Api/` wires it.
+- `Myapp.Twins.Tests/` — the conformance suite of the Slack twin (one set of tests, run against the twin always and against the real Slack on request) and the tests of the twin itself; no database.
 - `Myapp.Server.Tests/` — xUnit v3 tests against a real PostgreSQL, whose database NuGet `Suwbackkit.Testing` recreates (only one named with the word `test`). Mirrors the server's folders; `Characterization/` holds behaviour recorded before changing legacy code.
 - `Myapp.Gate/` — the xUnit project that calls the .NET guards of NuGet `Suwgate.Architecture` and `Suwgate.Database` (`GuardTests`), and the template's own `TemplateTests`; `suwgate check --quick` runs it.
 - `Myapp.Web/` — the web app (React 19, Tailwind 4, Vite, TypeScript strict, pnpm), styled by `@maniumek/suwfrontkit`. A folder per feature under `src/` (`notes/` is the example); `src/api/` the HTTP client and the generated `openapi.d.ts`. Its packages include the gate, `@maniumek/suwgate`.
@@ -34,6 +36,41 @@ Files at the root: `suwgate.yml` (the gate), `layers.json` (the server's layers 
 the strict compiler, the analyzers and the banned APIs), `Directory.Build.rsp` (no idle MSBuild workers), `Directory.Packages.props`
 (every package version, once), `.editorconfig` (whitespace and this app's own rule overrides), `global.json`, `nuget.config`,
 `.gitattributes`, `.gitignore`.
+
+## External services and their twins
+
+The rule: the address of an external service comes only from configuration (`Slack:BaseUrl`, bound to an options class), never from code;
+`appsettings.json` holds the real one, `appsettings.Development.json` the twin's. The gate keeps it: a test of `Myapp.Gate` fails when
+server code names a host that is not loopback.
+
+- Every external service gets a twin: a small ASP.NET minimal API in `Myapp.Twins` that speaks the provider's routes and error strings for
+  the operations the app uses (the shapes come from the provider's official documentation, not from memory), keeps state (a posted message is
+  in the history afterwards), is seeded by the test through its state object (`SlackState`) and can be made to fail on demand.
+- Tests never leave the machine. The test host runs the twin in-process on a loopback port and points the base address at it; its outgoing
+  HTTP handler refuses any other host, and the message says to point the address at the twin.
+- One conformance suite, two targets: the tests of the provider's surface the app uses are written against a target, run on the twin in the
+  gate, and on the real provider only when its variables are set (for Slack `SLACK_CONFORMANCE_TOKEN` and `SLACK_CONFORMANCE_CHANNEL`;
+  without them that run is skipped with the reason). Run it against the real provider on every change of the twin and now and then,
+  otherwise the twin drifts unnoticed.
+- The same twin can back a deployed environment (a preview, a demo): run it there and set the base address to it.
+- The twin never replaces the database; it is for other people's APIs.
+
+To add a twin for another service:
+
+1. Read the provider's documentation of the operations the app uses; write the contract tests for them against a target (the Slack ones in
+   `Myapp.Twins.Tests/Slack/` are the pattern), with a variable pair for the real run.
+2. Add a folder `Myapp.Twins/<Service>/` with the state, the routes at the provider's paths and shapes, and a `MapGroup` call in `TwinApp`; seed and
+   listening address in `appsettings.json` (a new port goes into `.template.config/template.json` as a port symbol).
+3. In the app, a feature folder with an options class (`<Service>:BaseUrl`, token), a typed `HttpClient` whose `BaseAddress` comes only from it, and a
+   closed set of refusals as an enum in the contract; the real address in `appsettings.json`, the twin's in `appsettings.Development.json`.
+4. In `Myapp.Server.Tests/TestApp.cs` start the twin and set the base address; the tests then seed it.
+5. Add the project's layers and references to `layers.json`, and its assembly to the guards in `Myapp.Gate/GuardTests.cs`.
+
+A project that does not use Slack deletes: `Myapp.Server/Slack/`, `Myapp.Server/Sharing/` and their two lines in `ServerApp`, `FindAsync` of
+`NoteStore` if nothing else uses it, the `Slack` section of both `appsettings` files, `Myapp.Twins/Slack/` (or the whole of `Myapp.Twins/`
+and `Myapp.Twins.Tests/` with their lines in `Myapp.slnx`, `layers.json`, the `Myapp.Server.Tests` reference, the `twin` recipe of `justfile` and the map above), `Myapp.Server.Tests/Sharing/`,
+`Myapp.Server.Tests/EgressBlockTests.cs` and `LoopbackOnlyHandler.cs` (keep them for the next service), the `twinPort` symbol of `.template.config/template.json`,
+`Myapp.Gate/ExternalAddressTests.cs` (keep it: it guards every external address), the share endpoint in `contract/openapi.json` (`just api-types`, then raise the contract's version), the spec of the twin, and this section.
 
 ## The gate
 

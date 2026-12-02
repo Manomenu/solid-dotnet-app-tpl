@@ -18,6 +18,19 @@ internal sealed class NoteStore(NpgsqlDataSource dataSource)
         return row.ToNote();
     }
 
+    public async Task<Note?> FindAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var row = await connection.QuerySingleOrDefaultAsync<NoteRow>(
+            new CommandDefinition(
+                "SELECT id, text, created_at AS CreatedAt FROM notes WHERE id = @id",
+                new { id },
+                cancellationToken: cancellationToken
+            )
+        );
+        return row?.ToNote();
+    }
+
     public async Task<IReadOnlyList<Note>> ListAsync(CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);

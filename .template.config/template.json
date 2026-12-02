@@ -27,7 +27,7 @@
       "type": "parameter",
       "datatype": "choice",
       "defaultValue": "0",
-      "description": "Shifts every port of the template (server 6300, web 3300, PostgreSQL 5533, compose web 8190, e2e 6301/3301) by 10 times this number, so several projects run side by side.",
+      "description": "Shifts every port of the template (server 6300, web 3300, PostgreSQL 5533, compose web 8190, e2e 6301/3301, Slack twin 6700) by 10 times this number, so several projects run side by side.",
       "choices": [
         {
           "choice": "0",
@@ -383,6 +383,57 @@
         ]
       },
       "replaces": "3301"
+    },
+    "twinPort": {
+      "type": "generated",
+      "generator": "switch",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "string",
+        "cases": [
+          {
+            "condition": "(portOffset == \"1\")",
+            "value": "6710"
+          },
+          {
+            "condition": "(portOffset == \"2\")",
+            "value": "6720"
+          },
+          {
+            "condition": "(portOffset == \"3\")",
+            "value": "6730"
+          },
+          {
+            "condition": "(portOffset == \"4\")",
+            "value": "6740"
+          },
+          {
+            "condition": "(portOffset == \"5\")",
+            "value": "6750"
+          },
+          {
+            "condition": "(portOffset == \"6\")",
+            "value": "6760"
+          },
+          {
+            "condition": "(portOffset == \"7\")",
+            "value": "6770"
+          },
+          {
+            "condition": "(portOffset == \"8\")",
+            "value": "6780"
+          },
+          {
+            "condition": "(portOffset == \"9\")",
+            "value": "6790"
+          },
+          {
+            "condition": "(portOffset == \"0\")",
+            "value": "6700"
+          }
+        ]
+      },
+      "replaces": "6700"
     }
   },
   "sources": [

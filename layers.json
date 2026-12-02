@@ -1,7 +1,9 @@
 {
   "projects": {
-    "Myapp.Server": { "layers": ["Api", "Notes"], "internalsVisibleTo": ["Myapp.Gate", "Myapp.Server.Tests"] },
-    "Myapp.Server.Tests": { "references": ["Myapp.Server"] },
-    "Myapp.Gate": { "references": ["Myapp.Server"] }
+    "Myapp.Server": { "layers": ["Api", "Sharing", "Slack | Notes"], "internalsVisibleTo": ["Myapp.Gate", "Myapp.Server.Tests"] },
+    "Myapp.Server.Tests": { "references": ["Myapp.Server", "Myapp.Twins"] },
+    "Myapp.Twins": { "layers": ["Api", "Slack"], "internalsVisibleTo": ["Myapp.Gate", "Myapp.Server.Tests", "Myapp.Twins.Tests"] },
+    "Myapp.Twins.Tests": { "references": ["Myapp.Twins"] },
+    "Myapp.Gate": { "references": ["Myapp.Server", "Myapp.Twins"] }
   }
 }

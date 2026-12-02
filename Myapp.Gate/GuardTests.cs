@@ -11,7 +11,7 @@ public sealed class GuardTests
         SuwgateGuards.VerifyAll(
             new GuardInputs
             {
-                Production = [typeof(ServerApp).Assembly],
+                Production = [typeof(ServerApp).Assembly, typeof(Myapp.Twins.Api.TwinApp).Assembly],
                 Tests = [typeof(GuardTests).Assembly],
                 Server = typeof(ServerApp),
             },

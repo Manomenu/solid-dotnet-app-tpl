@@ -21,7 +21,7 @@ cd Invoices && just check
 - `-n Invoices` renames `Myapp`/`myapp` everywhere: projects, namespaces, folders, docker names, databases.
   Use a simple name (letters and digits): it becomes a database, a container and a package name.
 - `--port-offset N` (0-9) shifts every port by `10 * N`, so projects run side by side. Base ports: server 6300,
-  web 3300, PostgreSQL 5533, compose web 8190, e2e 6301/3301.
+  web 3300, PostgreSQL 5533, compose web 8190, e2e 6301/3301, Slack twin 6700.
 - `--allow-scripts yes` lets the post action run `scripts/.internal/init-project.sh`: it regenerates the
   lockfiles, the API contract (`openapi.json`) and the web types from it, creates `docs/visual/spec/` for the
   living specs and the git repository on `master` with the hooks enabled, and removes the template notes
@@ -79,6 +79,12 @@ packages, vague names, any comment but a tool directive, `dynamic`, browser stor
 generated types, an acceptance criterion without a guardrail, an unresolvable compose file. The full list, each with its fix:
 [docs/architecture.md, "What the gate forbids"](docs/architecture.md#what-the-gate-forbids).
 The full gate also runs the browser tests, against their own server, ports and empty database; `just tmux-dev start` is the one way to run the stack.
+
+## External services and their twins
+
+The example integration shares a note to a Slack channel (`POST /api/notes/{id}/share`). Every test and the local stack talk to its
+digital twin, a stateful copy of the part of Slack's API the app uses (`just twin`), never to Slack; one conformance suite checks the twin
+against the real Slack on request. The rule and how to add another service: [docs/architecture.md, "External services and their twins"](docs/architecture.md#external-services-and-their-twins).
 
 ## The API contract
 

@@ -19,6 +19,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
   NuGet `Suwgate.*` and `Suwbackkit.*`. A fix or a missing piece goes to that package, never as a copy here.
 - A closed set of string values in a record the API sends (`contract/openapi.json`) (a kind, a reason, the name of an event) is an enum in the contract,
   never a plain string, so a consumer generates it with the types and learns of a new value from the contract, not from a copy.
+- An external service's address comes only from configuration, and tests talk to its twin, never the network: [docs/architecture.md, "External services and their twins"](docs/architecture.md#external-services-and-their-twins).
 - Mutation tests run with `just mutate`.
 - Names: the users' language here is English.
 

@@ -9,6 +9,11 @@ mod tmux-dev
 default:
     @just --list --unsorted
 
+# The Slack twin on its own, seeded with one channel and token (the address and the seed are in Myapp.Twins/appsettings.json); Ctrl+C stops it
+[group('run')]
+twin:
+    dotnet run --project Myapp.Twins
+
 # Why did it fail? The last warnings and errors of the newest server log, one line each (--all, --trace <id>, --compose, -n N)
 [group('run')]
 [positional-arguments]

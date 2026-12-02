@@ -20,7 +20,9 @@ just logs                 # why did it fail? last warnings/errors of the newest 
 just db up                # the local PostgreSQL alone (also down, reset, psql, logs, status)
 just api-types            # regenerate contract/openapi.json and Myapp.Web/src/api/openapi.d.ts after changing a record the API
                           # exposes; then raise the contract's version in contract/package.json
-just slow-tests           # the 10 slowest .NET tests (-n 25 for more): a report, the gate never measures time
+just slow-tests           # the 10 slowest tests of each category, dotnet, e2e, unit (just slow-tests e2e for one, -n 25 for
+                          # more): a report, the gate never measures time
+just criteria             # every acceptance criterion of the specs with the test that guards it (kind and file:line)
 just mutate               # Stryker.NET (MTP runner, preview) on the server code changed since master; needs a master with commits
 just check-quick          # suwgate check --quick: the repository guards, and for what changed only build, csharpier, the .NET guards
                           # (Myapp.Gate), eslint, tsc, shellcheck

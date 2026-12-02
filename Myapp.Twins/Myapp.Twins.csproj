@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Myapp.Twins</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Myapp.Gate" />
+    <InternalsVisibleTo Include="Myapp.Server.Tests" />
+    <InternalsVisibleTo Include="Myapp.Twins.Tests" />
+  </ItemGroup>
+</Project>

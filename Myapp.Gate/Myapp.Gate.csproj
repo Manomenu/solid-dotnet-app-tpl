@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Myapp.Server/Myapp.Server.csproj" />
+    <ProjectReference Include="../Myapp.Twins/Myapp.Twins.csproj" />
   </ItemGroup>
 
   <ItemGroup>

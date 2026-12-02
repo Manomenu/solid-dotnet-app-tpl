@@ -1,4 +1,6 @@
 using Myapp.Server.Notes;
+using Myapp.Server.Sharing;
+using Myapp.Server.Slack;
 using Suwbackkit.Postgres;
 using Suwbackkit.Server;
 
@@ -12,6 +14,7 @@ internal static class ServerApp
         builder.AddServerDefaults();
         builder.Services.AddDatabase(builder.Configuration, migrateOnStart: !ServerDefaults.WritingOpenApiDocument);
         builder.Services.AddSingleton<NoteStore>();
+        builder.Services.AddSlack();
 
         var app = builder.Build();
         app.MapServerDefaults();
@@ -19,6 +22,7 @@ internal static class ServerApp
         var api = app.MapGroup("/api");
         api.MapHealthStatus();
         api.MapNotes();
+        api.MapSharing();
         return app;
     }
 }

@@ -1,8 +1,8 @@
 namespace Myapp.Server.Tests;
 
-public sealed class ClassServer : IDisposable
+public sealed class ClassServer : IAsyncDisposable
 {
     internal TestApp App { get; } = new();
 
-    public void Dispose() => App.Dispose();
+    public ValueTask DisposeAsync() => App.DisposeAsync();
 }

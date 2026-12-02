@@ -16,6 +16,8 @@
 just                      # every recipe, grouped
 just tmux-dev start       # the one way to run the stack: PostgreSQL (compose.yaml, localhost:5533), the API on
                           # http://127.0.0.1:6300 (dotnet watch, .env loaded) and the web app on http://localhost:3300 (pnpm dev)
+just twin                 # the Slack twin on its own: http://127.0.0.1:6700/api/, seeded with channel C0TEAM and token twin-token
+                          # (Myapp.Twins/appsettings.json); appsettings.Development.json points the server at it
 just logs                 # why did it fail? last warnings/errors of the newest server log (see below)
 just db up                # the local PostgreSQL alone (also down, reset, psql, logs, status)
 just api-types            # regenerate contract/openapi.json and Myapp.Web/src/api/openapi.d.ts after changing a record the API
@@ -41,6 +43,22 @@ is in `suwgate.yml` and in suwgate's README; `suwgate check --verbose` lists eve
 Defaults live in `appsettings.json`, laptop values in `appsettings.Development.json`, the rest
 come from the environment (`Section:Key` is `Section__Key`: `ConnectionStrings__Default`). A
 setting is an options class of the feature that reads it, validated with `ValidateOnStart()`.
+
+## The Slack twin and the conformance run
+
+`just twin` starts the twin of Slack (`dotnet run --project Myapp.Twins`) on the address of `Twin:Url`, with the channel and token of its `Slack` section; Ctrl+C stops it.
+Start it beside `just tmux-dev start` and share a note: `curl -X POST http://127.0.0.1:6300/api/notes/<id>/share -H 'content-type: application/json' -d '{"channelId":"C0TEAM"}'`,
+then read the channel back from the twin: `GET http://127.0.0.1:6700/api/conversations.history?channel=C0TEAM` with the bearer token of `Slack:Token` in `Myapp.Server/appsettings.Development.json`.
+The tests start their own twin on a free loopback port; no test reaches the network.
+
+The conformance suite (`Myapp.Twins.Tests/Slack/`) runs on the twin in every gate. To run it against the real Slack, in a test workspace, with a bot token that has
+`chat:write` and `channels:history`, on a channel the bot is in (the run posts messages there):
+
+```sh
+SLACK_CONFORMANCE_TOKEN=xoxb-... SLACK_CONFORMANCE_CHANNEL=C0123456789 dotnet test --project Myapp.Twins.Tests --filter-class '*RealSlackConformanceTests'
+```
+
+Without the two variables that run is skipped with the reason. Run it on every change of the twin and now and then; a red test is a difference between the twin and Slack, fixed in the twin.
 
 ## Worktrees
 

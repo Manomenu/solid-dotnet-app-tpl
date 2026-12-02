@@ -71,8 +71,8 @@ as the pattern end to end.
 
 ## What the gate guarantees
 
-The gate is [suwgate](https://github.com/Manomenu/suwgate), configured in `suwgate.yml`: `just check` (`suwgate check`) before
-calling a change done, the same CI runs; `just check-quick` while working, within a 20-second budget: the repository guards, and
+The gate is [suwgate](https://github.com/Manomenu/suwgate), configured in `suwgate.yml`: `just check` (`suwgate check`) is the whole
+gate, which CI runs on every pull request after `suwgate ship` recorded the tree; `just check-quick` while working, within a 20-second budget: the repository guards, and
 build, csharpier, the .NET guards, eslint, tsc and shellcheck only for what changed since the branch left `master`. It fails on: any compiler or
 analyzer warning, banned APIs, a layer used against its order, a folder or project off the lists the guards read, dead types and
 packages, vague names, any comment but a tool directive, `dynamic`, browser storage, unpinned images, a stale API contract or

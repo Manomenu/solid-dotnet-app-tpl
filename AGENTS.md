@@ -10,7 +10,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 - For people: recipes also live in a module of the whole repository beside `justfile` (`tmux-dev.just`) or in a tool's folder as `<folder>/mod.just`. `just tmux-dev start` is the one way to run the stack.
 - For agents: a script in `scripts/.internal/`, which a recipe calls. The gate is
   `suwgate` (`Myapp.Web/node_modules/.bin/suwgate`), configured in `suwgate.yml`; `suwgate dev` runs the local stack.
-- `suwgate step e2e -- --headed` after changing anything a user clicks; the full `suwgate check` also runs the browser tests, against a fresh database of their own.
+- `suwgate step e2e -- --headed` after changing anything a user clicks; the full gate in CI also runs them, against a fresh database of their own.
 
 ## Rules
 
@@ -24,7 +24,7 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 
 ## Specs
 
-A criterion gets a plain test before a server test, a server test before a browser test. The kinds of guardrail come with the profiles of `suwgate.yml`.
+The kinds of guardrail come with the profiles of `suwgate.yml`; `boundaryOnly` there fails a unit test that names a criterion id.
 
 ## Review
 

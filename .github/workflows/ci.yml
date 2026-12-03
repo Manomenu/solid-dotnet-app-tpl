@@ -13,7 +13,7 @@ jobs:
       contents: read
       statuses: write
       pull-requests: read
-    uses: Manomenu/suwgate/.github/workflows/gate.yml@8127bced28f5dbc2258a14f287994cbd185bd8c5
+    uses: Manomenu/suwgate/.github/workflows/gate.yml@3bb3192e2407eb22354fc5c652bcc646b3ff1029
     with:
       working-directory: Myapp.Web
       browser: chromium

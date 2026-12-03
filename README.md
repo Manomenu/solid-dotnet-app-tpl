@@ -78,6 +78,9 @@ analyzer warning, banned APIs, a layer used against its order, a folder or proje
 packages, vague names, any comment but a tool directive, `dynamic`, browser storage, unpinned images, a stale API contract or
 generated types, an acceptance criterion without a guardrail, an unresolvable compose file. The full list, each with its fix:
 [docs/architecture.md, "What the gate forbids"](docs/architecture.md#what-the-gate-forbids).
+
+A repository modelled on this one takes from suwgate everything that fits it (profiles, guards, hooks, the dev stack, the CI
+workflow, the dashboard) and nothing by force or for later: a profile or a guard set with nothing to check there stays out.
 The full gate also runs the browser tests, against their own server, ports and empty database; `just tmux-dev start` is the one way to run the stack.
 
 ## External services and their twins

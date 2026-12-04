@@ -15,9 +15,9 @@
       },
       "Suwbackkit.Testing": {
         "type": "Direct",
-        "requested": "[0.5.2, )",
-        "resolved": "0.5.2",
-        "contentHash": "ap3nHNuU53BDNBWeVqteFnEItw0hBkc645zPSY1yNuzu0PL8XSr775TK2U3TEN/H5UylsVgETe/YaWqeuaJjog==",
+        "requested": "[0.6.0, )",
+        "resolved": "0.6.0",
+        "contentHash": "WSCZ3zuMBuS82B6figTToSW/+fw4I+X0AQpW1uyzn6NXYMaKqNjEzUVk7+wbh5U+nyUrIJdTY90jQvfKUHLKTw==",
         "dependencies": {
           "Npgsql": "11.0.0"
         }

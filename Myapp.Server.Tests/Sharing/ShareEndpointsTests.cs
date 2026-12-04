@@ -126,7 +126,7 @@ public sealed class ShareEndpointsTests(TestDatabase database, ClassServer serve
         Assert.Contains("share.integrationNotConfigured", body, StringComparison.Ordinal);
         Assert.DoesNotContain(secret, body, StringComparison.Ordinal);
         Assert.Contains(logs.Entries, entry => entry.Message.Contains("invalid_auth", StringComparison.Ordinal));
-        Assert.DoesNotContain(logs.Entries, entry => entry.Message.Contains(secret, StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Entries, entry => $"{entry.Message}\n{entry.Exception}".Contains(secret, StringComparison.Ordinal));
     }
 
     [Fact]

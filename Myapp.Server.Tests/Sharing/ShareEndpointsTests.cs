@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using Myapp.Server.Notes;
 using Myapp.Twins.Api;
 using Myapp.Twins.Slack;
+using Suwbackkit.Testing;
 
 namespace Myapp.Server.Tests.Sharing;
 
@@ -124,8 +125,8 @@ public sealed class ShareEndpointsTests(TestDatabase database, ClassServer serve
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
         Assert.Contains("share.integrationNotConfigured", body, StringComparison.Ordinal);
         Assert.DoesNotContain(secret, body, StringComparison.Ordinal);
-        Assert.Contains("invalid_auth", logs.All, StringComparison.Ordinal);
-        Assert.DoesNotContain(secret, logs.All, StringComparison.Ordinal);
+        Assert.Contains(logs.Entries, entry => entry.Message.Contains("invalid_auth", StringComparison.Ordinal));
+        Assert.DoesNotContain(logs.Entries, entry => entry.Message.Contains(secret, StringComparison.Ordinal));
     }
 
     [Fact]

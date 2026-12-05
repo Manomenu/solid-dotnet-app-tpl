@@ -11,8 +11,9 @@ Read @AGENTS.shared.md first: the rules every repository of the stack shares. Th
 - For agents: a script in `scripts/.internal/`, which a recipe calls. The gate is
   `suwgate` (`Myapp.Web/node_modules/.bin/suwgate`), configured in `suwgate.yml`; `suwgate dev` runs the local stack.
 - `suwgate step e2e -- --headed` after changing anything a user clicks; the full gate in CI also runs them, against a fresh database of their own.
-- A recording for a page the owner reads (a PR proof, a recap): `just record`, the project's recorder. It builds the video from blocks, one action on
-  the page each; `just record --help` explains them, lists them and says how to add one. Never record with a script of your own.
+- A video or a picture for a page the owner reads (a PR proof, a recap): `just record` and `just screenshot`, the project's own tools for the app
+  running locally. Both are built from blocks, one action on the page each; their `--help` explains the idea, lists the blocks and says how to
+  add one. What they make is not a test and proves nothing to the gate: it only goes into a page. Never record or shoot with a script of your own.
 
 ## Rules
 

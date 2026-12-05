@@ -7,7 +7,8 @@
     "scripts": {
         "dev": "vite",
         "build": "tsc --noEmit && vite build",
-        "record": "node record/record.ts"
+        "record": "node record/record.ts record",
+        "screenshot": "node record/record.ts screenshot"
     },
     "dependencies": {
         "@maniumek/suwfrontkit": "0.14.0",

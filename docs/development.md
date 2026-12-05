@@ -32,6 +32,9 @@ just check                # suwgate check: the whole gate, every test (the brows
                           # and ports among them), the whole repository (the same CI runs)
 just e2e                  # suwgate step e2e: the browser tests alone, with their own server, database and ports, after changing
                           # anything a user clicks; arguments go to Playwright (just e2e --headed, just e2e -g notes)
+just record               # a video of an interaction with the app running locally, built from blocks, one action on the page each,
+                          # for a PR proof or a recap, never a test (just record --help explains and lists the blocks)
+just screenshot           # a picture of a state of the app, reached with the same blocks (just screenshot --help)
 just fmt                  # csharpier and prettier
 ```
 

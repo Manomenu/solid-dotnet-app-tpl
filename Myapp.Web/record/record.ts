@@ -129,7 +129,9 @@ async function main(argv: readonly string[]): Promise<number> {
     const failure = await record(plan);
     const video = path.relative(ROOT, videoPath(plan.name, failure !== null));
     if (failure !== null) {
-        console.error(`${failure}\nThe video stops there (${video}; a good ${plan.name}.webm stays): fix the blocks or the app and record again.`);
+        console.error(
+            `${failure}\nThe video stops there (${video}; a good ${plan.name}.webm stays): fix the blocks or the app and record again.`,
+        );
         return 1;
     }
     console.log(`${video} (${plan.steps.length} blocks); screenshots of --shot are beside it`);

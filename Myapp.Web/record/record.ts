@@ -110,8 +110,9 @@ async function answers(url: string): Promise<boolean> {
     }
 }
 
-function videoPath(folder: string, name: string, failed: boolean): string {
-    return path.join(folder, failed ? `${name}-failed.webm` : `${name}.webm`);
+function made(mode: Mode, name: string, failed: boolean): string {
+    const file = !MODES[mode].video ? `${name}.png` : failed ? `${name}-failed.webm` : `${name}.webm`;
+    return path.join(MODES[mode].folder, file);
 }
 
 async function run(mode: Mode, plan: Plan): Promise<string | null> {
@@ -143,10 +144,10 @@ async function run(mode: Mode, plan: Plan): Promise<string | null> {
             break;
         }
     }
-    if (!video && failure === null) await page.screenshot({ path: path.join(folder, `${plan.name}.png`) });
+    if (!video && failure === null) await page.screenshot({ path: path.join(ROOT, made(mode, plan.name, false)) });
     const recorded = page.video();
     await context.close();
-    await recorded?.saveAs(videoPath(folder, plan.name, failure !== null));
+    await recorded?.saveAs(path.join(ROOT, made(mode, plan.name, failure !== null)));
     await recorded?.delete();
     await browser.close();
     return failure;
@@ -170,16 +171,14 @@ async function main(mode: Mode, argv: readonly string[]): Promise<number> {
         return 2;
     }
     const failure = await run(mode, plan);
-    const folder = MODES[mode].folder;
     if (failure !== null) {
         const left = MODES[mode].video
-            ? `The video stops there (${videoPath(folder, plan.name, true)}; a good ${plan.name}.webm stays)`
+            ? `The video stops there (${made(mode, plan.name, true)}; a good ${plan.name}.webm stays)`
             : "No final picture was taken";
         console.error(`${failure}\n${left}: fix the blocks or the app and run it again.`);
         return 1;
     }
-    const made = MODES[mode].video ? videoPath(folder, plan.name, false) : path.join(folder, `${plan.name}.png`);
-    console.log(`${made} (${plan.steps.length} blocks); the pictures of --shot are beside it`);
+    console.log(`${made(mode, plan.name, false)} (${plan.steps.length} blocks); the pictures of --shot are beside it`);
     return 0;
 }
 

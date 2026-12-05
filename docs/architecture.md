@@ -25,7 +25,6 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `scripts/.internal/init-project.proj` and `init-project.sh` — the template's post action (`just init` without `--allow-scripts yes`); they run once in a new project and delete themselves, their recipe and `just pack-template`.
 <!-- template:end -->
 - `docs/` — documentation for people working on the repo: this map, `development.md`, the specs in `visual/spec/` (their acceptance criteria live as guardrails, see AGENTS.md), decisions above one feature in `adr/`.
-- `scripts/` — `scripts/.internal/` holds the tools of this app that `just` runs; the local stack, the contract types (`api-types`) and the slow-test report (`slow-tests`) are `suwgate dev`. The gate refuses a script that nothing calls.
 - `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations, generated files, and the gate with the lint configs (`ALLOW_GATE_EDIT=1 claude` lifts the last).
 - `.config/` — `dotnet-tools.json`: the pinned CSharpier.
 - `contract/` — the API contract (`openapi.json`) and its version (`package.json`), generated and committed for consumers.
@@ -60,7 +59,7 @@ To add a twin for another service:
 1. Read the provider's documentation of the operations the app uses; write the contract tests for them against a target (the Slack ones in
    `Myapp.Twins.Tests/Slack/` are the pattern), with a variable pair for the real run.
 2. Add a folder `Myapp.Twins/<Service>/` with the state, the routes at the provider's paths and shapes, and a `MapGroup` call in `TwinApp`; seed and
-   listening address in `appsettings.json` (a new port goes into `.template.config/template.json` as a port symbol).
+   listening address in `appsettings.json`.
 3. In the app, a feature folder with an options class (`<Service>:BaseUrl`, token), a typed `HttpClient` whose `BaseAddress` comes only from it, and a
    closed set of refusals as an enum in the contract; the real address in `appsettings.json`, the twin's in `appsettings.Development.json`.
 4. In `Myapp.Server.Tests/TestApp.cs` start the twin and set the base address; the tests then seed it.
@@ -69,8 +68,12 @@ To add a twin for another service:
 A project that does not use Slack deletes: `Myapp.Server/Slack/`, `Myapp.Server/Sharing/` and their two lines in `ServerApp`, `FindAsync` of
 `NoteStore` if nothing else uses it, the `Slack` section of both `appsettings` files, `Myapp.Twins/Slack/` (or the whole of `Myapp.Twins/`
 and `Myapp.Twins.Tests/` with their lines in `Myapp.slnx`, `layers.json`, the `Myapp.Server.Tests` reference, the `twin` recipe of `justfile` and the map above), `Myapp.Server.Tests/Sharing/`,
-`Myapp.Server.Tests/EgressBlockTests.cs` and `LoopbackOnlyHandler.cs` (keep them for the next service), the `twinPort` symbol of `.template.config/template.json`,
+`Myapp.Server.Tests/EgressBlockTests.cs` and `LoopbackOnlyHandler.cs` (keep them for the next service),
 `Myapp.Gate/ExternalAddressTests.cs` (keep it: it guards every external address), the share endpoint in `contract/openapi.json` (`just api-types`, then raise the contract's version), the spec of the twin, and this section.
+<!-- template:start -->
+
+In the template, every port is a symbol of `.template.config/template.json`: a new port gets one, and dropping the twin drops the `twinPort` symbol.
+<!-- template:end -->
 
 ## The gate
 

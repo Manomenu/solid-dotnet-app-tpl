@@ -465,13 +465,18 @@
             "docs/visual/**",
             "Myapp.Gate/TemplateTests.cs"
           ]
+        },
+        {
+          "include": [
+            "docs/visual/spec/*.html"
+          ]
         }
       ]
     }
   ],
   "postActions": [
     {
-      "description": "Regenerates the lockfiles, the API contract and the web types, creates docs/visual/spec/ and the git repository (master) with the hooks enabled, removes the template notes",
+      "description": "Creates the git repository (master) with the hooks enabled, regenerates the lockfiles, the API contract and the web types, removes the template notes, stages the project",
       "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
       "args": {
         "executable": "dotnet",

@@ -3,9 +3,9 @@ set -euo pipefail
 if [ "${1:-}" = "--help" ]; then
     cat <<'USAGE'
 The template's post action (dotnet new, through init-project.proj; just init without --allow-scripts yes): run once in a project
-created from the template, never in the template itself. It removes the template notes, regenerates the lockfiles, the API contract
-and the web types, formats the code, creates docs/visual/spec/, the git repository on master with the hooks enabled, and deletes
-itself, the just init recipe and the just pack-template recipe.
+created from the template, never in the template itself. It removes the template notes, creates the git repository on master with the
+hooks enabled, regenerates the lockfiles, the API contract and the web types, formats the code, deletes itself, the just init
+recipe and the just pack-template recipe, and stages the project.
 USAGE
     exit 0
 fi
@@ -26,6 +26,14 @@ for file in README.md TODO.md docs/architecture.md; do
     fi
 done
 
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    done_steps+=("left git alone: this folder is already inside a repository")
+else
+    git init -b master -q
+    git config core.hooksPath .githooks
+    done_steps+=("created a git repository on master and enabled the hooks (.githooks needs gitleaks to commit)")
+fi
+
 solution="$(ls ./*.slnx | head -n 1)"
 dotnet restore "$solution" --force-evaluate --nologo -v quiet
 dotnet tool restore >/dev/null
@@ -37,22 +45,11 @@ done_steps+=("formatted the C# files (the new name changes using order and line 
 if command -v pnpm >/dev/null 2>&1; then
     (cd "$web" && pnpm install --silent && pnpm exec prettier --write --log-level warn .)
     done_steps+=("regenerated the pnpm lockfile in ${web#./} and formatted its files")
+    git add -A .
     "$web/node_modules/.bin/suwgate" dev api-types >/dev/null
-    done_steps+=("regenerated the API contract (openapi.json), which carries the project's name, and the web types from it (suwgate dev api-types)")
+    done_steps+=("staged the project, then regenerated the API contract (openapi.json), which carries the project's name, and the web types from it (suwgate dev api-types, which finds the server among the files git tracks)")
 else
     done_steps+=("SKIPPED pnpm install and suwgate dev api-types in ${web#./}: pnpm is not installed (corepack enable); run both before the gate")
-fi
-
-mkdir -p docs/visual/spec
-touch docs/visual/spec/.gitkeep
-done_steps+=("created docs/visual/spec/ for the living specs (the template leaves its own docs/visual/ out)")
-
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    done_steps+=("left git alone: this folder is already inside a repository")
-else
-    git init -b master -q
-    git config core.hooksPath .githooks
-    done_steps+=("created a git repository on master and enabled the hooks (.githooks needs gitleaks to commit)")
 fi
 
 rm -- "$SELF" "${SELF%.sh}.proj"
@@ -61,10 +58,10 @@ done_steps+=("deleted scripts/.internal/init-project.sh, init-project.proj and t
 sed -i '/^# Pack the dotnet new template/,/^$/d' justfile
 done_steps+=("deleted the just pack-template recipe: pack/, which it packs, stays in the template")
 
-executables_dotnet_new_wrote_without_their_bit=(scripts/.internal/*.sh .githooks/pre-commit)
-chmod +x "${executables_dotnet_new_wrote_without_their_bit[@]}"
-git add --chmod=+x -- "${executables_dotnet_new_wrote_without_their_bit[@]}"
-done_steps+=("made the scripts and the pre-commit hook executable and staged them so (git add --chmod=+x)")
+chmod +x .githooks/*
+git add -A .
+git add --chmod=+x -- .githooks/*
+done_steps+=("staged the project (git add) and its git hooks as executable, which dotnet new wrote without the bit (git add --chmod=+x)")
 
 echo "Project ready. What init-project.sh did:"
 printf '  - %s\n' "${done_steps[@]}"

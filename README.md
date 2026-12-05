@@ -23,13 +23,15 @@ cd Invoices && just check
 - `--port-offset N` (0-9) shifts every port by `10 * N`, so projects run side by side. Base ports: server 6300,
   web 3300, PostgreSQL 5533, compose web 8190, e2e 6301/3301, Slack twin 6700.
 - `--allow-scripts yes` lets the post action run `scripts/.internal/init-project.sh`: it regenerates the
-  lockfiles, the API contract (`openapi.json`) and the web types from it, creates `docs/visual/spec/` for the
-  living specs and the git repository on `master` with the hooks enabled, and removes the template notes
-  (this block included). Without it, run `just init` yourself (it calls `init-project.proj`). The
+  lockfiles, the API contract (`openapi.json`) and the web types from it, creates the git repository on `master`
+  with the hooks enabled (or uses the repository the folder is already in), stages the project, and removes the
+  template notes (this block included). Without it, run `just init` yourself (it calls `init-project.proj`). The
   post action goes through MSBuild so that on Windows `bash` is Git's, not WSL's; install Git for Windows.
   It runs once, in the new project only (it refuses to run where `.template.config/` exists), and deletes itself.
-  `dotnet new` writes every file without its executable bit, so it also marks the scripts and the pre-commit hook
-  executable in the index (`git add --chmod=+x`), where Windows keeps the mode too.
+  `dotnet new` writes every file without its executable bit, so it also marks the git hooks executable in the
+  index (`git add --chmod=+x`), where Windows keeps the mode too. The specs of `docs/visual/spec/` come along, so
+  the tests that name their criteria have them; the rest of `docs/visual/` (the README pictures, the artifact
+  registry) stays in the template.
 - The template uses no templating directives inside files (no `#if` or `//#if`): it renames through `sourceName` and
   shifts ports through the symbols of `.template.config/template.json`, so the generated project has no comment to strip.
   A file that needs a directive later puts it on the allowed list of AGENTS.md, "No comments", and into its guard.

@@ -3,8 +3,8 @@
 ## Requirements
 
 - .NET SDK 10 (`global.json` pins the band), `just`, Docker (it runs the local PostgreSQL).
-- A POSIX shell: on Windows use **Git Bash** (the gate's steps and the scripts in `scripts/.internal/` are bash).
-  Agents call `Myapp.Web/node_modules/.bin/suwgate` and the scripts directly, humans use `just`.
+- A POSIX shell: on Windows use **Git Bash** (the gate's steps are bash).
+  Agents call `Myapp.Web/node_modules/.bin/suwgate` directly, humans use `just`.
 - Node 24 and pnpm 11 (`corepack enable`), for `Myapp.Web`, whose packages include the gate (`@maniumek/suwgate`); once per machine
   `pnpm exec playwright install chromium` in `Myapp.Web/` for the browser tests.
 - For the full gate: `shellcheck`, `gitleaks`, `oasdiff`, `python3` and `curl` (the `criteria` step downloads its pinned `vdoc.py`).

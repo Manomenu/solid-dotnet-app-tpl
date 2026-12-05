@@ -39,7 +39,7 @@ async function mark(page: Page, target: Locator): Promise<void> {
     await page.waitForTimeout(MARK_MS);
 }
 
-export const page: Blocks = {
+export const page = {
     open: {
         args: ["path"],
         does: "go to a path of the app, such as /notes",
@@ -104,4 +104,4 @@ export const page: Blocks = {
             await stage.shot(arg(args, 0));
         },
     },
-};
+} satisfies Blocks;

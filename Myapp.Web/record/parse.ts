@@ -15,7 +15,7 @@ export class Mistake extends Error {}
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
-function usageOf(block: string, names: readonly string[]): string {
+export function usage(block: string, names: readonly string[]): string {
     return [`--${block}`, ...names.map((name) => `<${name}>`)].join(" ");
 }
 
@@ -50,7 +50,7 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
         }
         if (args.length !== block.args.length) {
             throw new Mistake(
-                `${usageOf(id, block.args)} takes ${block.args.length} argument(s), got ${args.length}: quote a text with spaces`,
+                `${usage(id, block.args)} takes ${block.args.length} argument(s), got ${args.length}: quote a text with spaces`,
             );
         }
         steps.push({ block: id, args });
@@ -58,8 +58,4 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
     if (steps.length === 0)
         throw new Mistake('A recording needs at least one block: just record add-note --open /notes --add-note "buy milk"');
     return { name, url, steps };
-}
-
-export function usage(block: string, names: readonly string[]): string {
-    return usageOf(block, names);
 }

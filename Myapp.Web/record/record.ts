@@ -144,7 +144,10 @@ async function run(mode: Mode, plan: Plan): Promise<string | null> {
             break;
         }
     }
-    if (!video && failure === null) await page.screenshot({ path: path.join(ROOT, made(mode, plan.name, false)) });
+    if (!video && failure === null) {
+        await page.waitForLoadState("networkidle");
+        await page.screenshot({ path: path.join(ROOT, made(mode, plan.name, false)) });
+    }
     const recorded = page.video();
     await context.close();
     await recorded?.saveAs(path.join(ROOT, made(mode, plan.name, failure !== null)));

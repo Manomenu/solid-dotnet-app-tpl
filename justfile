@@ -30,6 +30,12 @@ db *args:
 smoke *args:
     @{{ suwgate }} dev smoke {{ args }}
 
+# Record the running app as a video built from blocks, one action on the page each, for a PR proof or a recap (just record --help explains the blocks and lists them)
+[group('run')]
+[positional-arguments]
+record *args:
+    @cd Myapp.Web && pnpm --silent record "$@"
+
 # Regenerate the API contract (contract/openapi.json) and the web app's types from it, after changing a record the API sends or receives; then raise the contract's version in contract/package.json
 [group('dev')]
 api-types:

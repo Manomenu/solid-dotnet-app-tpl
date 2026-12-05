@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import type { Blocks } from "./blocks/block.ts";
+import { page } from "./blocks/page.ts";
 import { Mistake, parse } from "./parse.ts";
 
 const run = (): Promise<void> => Promise.resolve();
@@ -42,4 +43,26 @@ test.each([
 ])("%j is refused with a sentence that says the fix", (argv, sentence) => {
     expect(() => parse(argv, BLOCKS, URL)).toThrow(Mistake);
     expect(() => parse(argv, BLOCKS, URL)).toThrow(sentence);
+});
+
+test("a text that starts with -- but names no block is an argument", () => {
+    const plan = parse(["demo", "--fill", "Title", "--- end ---", "--reload"], BLOCKS, URL);
+
+    expect(plan.steps).toEqual([
+        { block: "fill", args: ["Title", "--- end ---"] },
+        { block: "reload", args: [] },
+    ]);
+});
+
+test.each([
+    [["demo", "--pause", "soon"], "--pause <seconds>: the seconds are a positive number"],
+    [["demo", "--pause", "0"], "--pause <seconds>: the seconds are a positive number"],
+    [["demo", "--shot", "../../tmp/x"], "--shot <label>: the label is lower-case letters"],
+])("%j is refused by the page block before recording", (argv, sentence) => {
+    expect(() => parse(argv, page, URL)).toThrow(Mistake);
+    expect(() => parse(argv, page, URL)).toThrow(sentence);
+});
+
+test("the page blocks take good arguments", () => {
+    expect(parse(["demo", "--pause", "1.5", "--shot", "after"], page, URL).steps).toHaveLength(2);
 });

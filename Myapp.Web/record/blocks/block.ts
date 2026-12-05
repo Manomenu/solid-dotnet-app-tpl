@@ -8,6 +8,7 @@ interface Stage {
 interface Block {
     args: readonly string[];
     does: string;
+    refuse?: (args: readonly string[]) => string | undefined;
     run: (stage: Stage, args: readonly string[]) => Promise<void>;
 }
 

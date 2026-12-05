@@ -42,11 +42,13 @@ What you get
   A field, a button and a link are found by the name a person reads, the text exactly as on the screen.
   A click and a typed field get an orange ring, so the viewer sees where it happened.
   A block that fails (a text that never shows, a button that is not there) stops the recording
-  and the command fails: fix the blocks or the app, never present that video.
+  and the command fails, saving what it got as <name>-failed.webm: fix the blocks or the app,
+  never present that video.
 
 Before recording
   The app must run: just tmux-dev start (web on ${DEFAULT_URL}), or pass --url for another address.
   The recording shows the data that is there: use texts of your own, and never real customer data.
+  --see passes on a text already on the screen: wait for a text the page did not show before.
 
 Before and after
   Record the same blocks twice: once on master (before), once on your branch (after), under two names.
@@ -70,6 +72,10 @@ async function answers(url: string): Promise<boolean> {
     } catch {
         return false;
     }
+}
+
+function videoPath(name: string, failed: boolean): string {
+    return path.join(OUTPUT, failed ? `${name}-failed.webm` : `${name}.webm`);
 }
 
 async function record(plan: Plan): Promise<string | null> {
@@ -97,7 +103,7 @@ async function record(plan: Plan): Promise<string | null> {
     }
     const video = page.video();
     await context.close();
-    await video?.saveAs(path.join(OUTPUT, `${plan.name}.webm`));
+    await video?.saveAs(videoPath(plan.name, failure !== null));
     await video?.delete();
     await browser.close();
     return failure;
@@ -121,9 +127,9 @@ async function main(argv: readonly string[]): Promise<number> {
         return 2;
     }
     const failure = await record(plan);
-    const video = path.relative(ROOT, path.join(OUTPUT, `${plan.name}.webm`));
+    const video = path.relative(ROOT, videoPath(plan.name, failure !== null));
     if (failure !== null) {
-        console.error(`${failure}\nThe video stops there (${video}): fix the blocks or the app and record again.`);
+        console.error(`${failure}\nThe video stops there (${video}; a good ${plan.name}.webm stays): fix the blocks or the app and record again.`);
         return 1;
     }
     console.log(`${video} (${plan.steps.length} blocks); screenshots of --shot are beside it`);

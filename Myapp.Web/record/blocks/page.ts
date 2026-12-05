@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
+import { NAME } from "../parse.ts";
 import { arg, type Blocks } from "./block.ts";
 
 const TYPING_DELAY_MS = 45;
@@ -86,6 +87,10 @@ export const page = {
     pause: {
         args: ["seconds"],
         does: "hold the picture, so the viewer can read the screen",
+        refuse: (args) => {
+            const seconds = Number(arg(args, 0));
+            return Number.isFinite(seconds) && seconds > 0 ? undefined : "the seconds are a positive number, such as 2 or 1.5";
+        },
         run: async (stage, args) => {
             await stage.page.waitForTimeout(Number(arg(args, 0)) * 1000);
         },
@@ -100,6 +105,7 @@ export const page = {
     shot: {
         args: ["label"],
         does: "save a screenshot of this moment beside the video, as <name>-<label>.png",
+        refuse: (args) => (NAME.test(arg(args, 0)) ? undefined : "the label is lower-case letters, digits and hyphens, such as after"),
         run: async (stage, args) => {
             await stage.shot(arg(args, 0));
         },

@@ -13,7 +13,7 @@ export interface Plan {
 
 export class Mistake extends Error {}
 
-const NAME = /^[a-z0-9][a-z0-9-]*$/;
+export const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 export function usage(block: string, names: readonly string[]): string {
     return [`--${block}`, ...names.map((name) => `<${name}>`)].join(" ");
@@ -31,7 +31,7 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
     let index = 0;
     while (index < rest.length) {
         const flag = rest[index] ?? "";
-        const end = rest.findIndex((word, at) => at > index && word.startsWith("--"));
+        const end = rest.findIndex((word, at) => at > index && (word === "--url" || (word.startsWith("--") && word.slice(2) in blocks)));
         const args = rest.slice(index + 1, end === -1 ? rest.length : end);
         index += 1 + args.length;
         if (!flag.startsWith("--")) {
@@ -53,6 +53,8 @@ export function parse(argv: readonly string[], blocks: Blocks, defaultUrl: strin
                 `${usage(id, block.args)} takes ${block.args.length} argument(s), got ${args.length}: quote a text with spaces`,
             );
         }
+        const problem = block.refuse?.(args);
+        if (problem !== undefined) throw new Mistake(`${usage(id, block.args)}: ${problem}`);
         steps.push({ block: id, args });
     }
     if (steps.length === 0)

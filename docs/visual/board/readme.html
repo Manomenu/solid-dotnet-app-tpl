@@ -364,10 +364,10 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
       <span class="doc-kind">dotnet new template</span>
       <h1>solid-dotnet-app-tpl</h1>
       <p class="lead">A .NET 10 app where <b>the wrong change fails the build</b>, with a message that says the fix: made for coding agents and the people reviewing them.</p>
-      <span class="tag accent">ASP.NET Core · PostgreSQL</span> <span class="tag accent">React · shadcn/ui · Tailwind</span> <span class="tag ok">one gate, ~20 s</span> <span class="tag note">Claude Code hooks</span>
+      <span class="tag accent">ASP.NET Core · PostgreSQL</span> <span class="tag accent">React · suwfrontkit · Tailwind</span> <span class="tag ok">one gate, ~20 s</span> <span class="tag note">Claude Code hooks</span>
     </div>
     <div class="side"><div class="term"><span class="dim">$</span> dotnet new solid-dotnet -n Invoices
-<span class="dim">$</span> bash Myapp.Gate/scripts/check.sh
+<span class="dim">$</span> just check
   PASS  build + analyzers
   PASS  tests on PostgreSQL
   PASS  eslint strict
@@ -377,7 +377,7 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
     <div class="stats">
       <div><b>1</b><span>command decides "done"</span></div>
       <div><b>18</b><span>kinds of guard, each with its fix</span></div>
-      <div><b>seconds</b><span>quick gate after every agent turn</span></div>
+      <div><b>seconds</b><span>quick gate after an agent turn that changed files</span></div>
     </div>
   </div>
 </section>
@@ -406,10 +406,10 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 <section id="flow">
   <div class="flow">
     <div><span class="tag accent">once</span><h4>Create</h4><p class="when"><code>dotnet new solid-dotnet</code></p><ul><li>renames everything, shifts ports</li><li>lockfiles, API contract and types</li><li>git, hooks, <code>docs/visual/spec/</code></li></ul></div>
-    <div><span class="tag note">agent</span><h4>Edit</h4><p class="when">PreToolUse hook</p><ul><li>generated files, applied migrations and tracked recordings are blocked</li><li>the gate itself too</li></ul></div>
-    <div><span class="tag ok">≤ 20 s budget</span><h4>Quick gate</h4><p class="when">Stop hook, every turn</p><ul><li>repository guards</li><li>build, csharpier, eslint, tsc, shellcheck: what changed only</li><li>no database, no vitest</li></ul></div>
-    <div><span class="tag ok">~20 s</span><h4>Full gate</h4><p class="when">before a push</p><ul><li>+ prettier, knip, API contract and types</li><li>+ acceptance criteria guarded</li><li>+ compose, shellcheck, gitleaks</li></ul></div>
-    <div class="alt"><span class="tag accent">CI</span><h4>Same script</h4><p class="when">+ e2e, images, smoke test</p><ul><li>SKIP = FAIL</li><li>api-diff on every pull request: a breaking API change is red at the owner</li></ul></div>
+    <div><span class="tag note">agent</span><h4>Edit</h4><p class="when">PreToolUse hook</p><ul><li>generated files, applied migrations and tracked recordings are blocked</li><li>a gate change beside product code is flagged</li></ul></div>
+    <div><span class="tag ok">≤ 20 s budget</span><h4>Quick gate</h4><p class="when">Stop hook, after a turn with changes</p><ul><li>repository guards</li><li>build, csharpier, eslint, tsc, shellcheck: what changed only</li><li>no database, no vitest</li></ul></div>
+    <div><span class="tag ok">ship record</span><h4>Ship</h4><p class="when"><code>suwgate ship</code>, before a push</p><ul><li>+ prettier, knip, API contract and types</li><li>+ acceptance criteria guarded</li><li>+ compose, shellcheck, gitleaks</li></ul></div>
+    <div class="alt"><span class="tag accent">CI</span><h4>Full gate</h4><p class="when">+ every e2e test, images, smoke test</p><ul><li>SKIP = FAIL</li><li>api-version on every pull request: a breaking API change is red at the owner</li></ul></div>
   </div>
   <div class="strip"><span class="lbl">Rule for rules</span> the agent repeats a mistake → not a new sentence in AGENTS.md, but a type → an analyzer → a test → a hook</div>
 </section>
@@ -428,20 +428,20 @@ pre.out { font: 12px/1.5 var(--mono); background: var(--code-bg); border: 1px so
 
 <section id="choose">
   <div class="pick">
-    <div class="if">While working</div><div class="then ok">check.sh --quick <small>the Stop hook runs it for you</small></div>
-    <div class="if">Before calling a change done</div><div class="then">check.sh <small>the one definition of "done"</small></div>
-    <div class="if">You changed something a user clicks</div><div class="then">e2e.sh <small>Playwright, own database</small></div>
+    <div class="if">While working</div><div class="then ok">just check-quick <small>the Stop hook runs it for you</small></div>
+    <div class="if">Before calling a change done</div><div class="then">just check <small>the one definition of "done"</small></div>
+    <div class="if">You changed something a user clicks</div><div class="then">just e2e <small>Playwright, own database</small></div>
     <div class="if">Something failed and you need to know why</div><div class="then">just logs <small>last errors, one line each; --trace &lt;id&gt;</small></div>
-    <div class="if">You changed a record the API sends or receives</div><div class="then">just api-types, then just api-diff <small>regenerate the contract; does it break a consumer?</small></div>
-    <div class="if">Which tests hang on another repository's contract?</div><div class="then">just contracts <small>tag name@version, no criterion id</small></div>
+    <div class="if">You changed a record the API sends or receives</div><div class="then">just api-types <small>regenerate the contract; the gate says if it breaks a consumer</small></div>
+    <div class="if">Which tests hang on another repository's contract?</div><div class="then">the contract-pins step <small>tag name@version, no criterion id</small></div>
     <div class="if">You added logic with rules</div><div class="then note">just mutate <small>surviving mutants = weak tests</small></div>
-    <div class="if">Prove the containers work</div><div class="then">just up + smoke.sh <small>the stack as it ships</small></div>
+    <div class="if">Prove the containers work</div><div class="then">docker compose up + just smoke <small>the stack as it ships</small></div>
   </div>
 </section>
 
 <section id="architecture">
   <div class="cards" style="--cols:3">
-    <div><span class="ico">🌐</span><h4>Web</h4><p class="when">React 19 · shadcn/ui · Tailwind · Vite</p><p>one folder per feature; types generated from the server's OpenAPI</p><div class="foot"><span class="tag accent">src/notes/</span></div></div>
+    <div><span class="ico">🌐</span><h4>Web</h4><p class="when">React 19 · suwfrontkit · Tailwind · Vite</p><p>one folder per feature; types generated from the server's OpenAPI</p><div class="foot"><span class="tag accent">src/notes/</span></div></div>
     <div><span class="ico">⚙️</span><h4>Server</h4><p class="when">ASP.NET Core minimal APIs</p><p>route → store with hand-written SQL (Dapper) → records; explicit <code>Map…</code> calls</p><div class="foot"><span class="tag accent">Notes/</span></div></div>
     <div><span class="ico">🗄️</span><h4>PostgreSQL</h4><p class="when">grate migrations</p><p>numbered scripts, never edited once applied; a database per git worktree</p><div class="foot"><span class="tag accent">Database/</span></div></div>
   </div>

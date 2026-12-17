@@ -25,7 +25,7 @@ lines: a new top-level folder needs its line here, a deleted one loses it.
 - `scripts/.internal/init-project.proj` and `init-project.sh` — the template's post action (`just init` without `--allow-scripts yes`); they run once in a new project and delete themselves, their recipe and `just pack-template`.
 <!-- template:end -->
 - `docs/` — documentation for people working on the repo: this map, `development.md`, the specs in `visual/spec/` (their acceptance criteria live as guardrails, see AGENTS.md), decisions above one feature in `adr/`.
-- `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations, generated files, and the gate with the lint configs (`ALLOW_GATE_EDIT=1 claude` lifts the last).
+- `.claude/` — the committed Claude Code settings: `suwgate hook stop` runs the quick gate when Claude stops, `suwgate hook guard-edit` protects migrations and generated files, and says when an edit puts the gate and product code on one branch.
 - `.config/` — `dotnet-tools.json`: the pinned CSharpier.
 - `contract/` — the API contract (`openapi.json`) and its version (`package.json`), generated and committed for consumers.
 - `tmux-dev.just` — the `justfile` module of the local stack; a tool's own module is `<folder>/mod.just`.
@@ -94,8 +94,9 @@ is its own:
 - The tool configs of the web app (`eslint.config.js`, `tsconfig*.json`, `prettier.config.js`, `knip.config.ts`,
   `e2e/playwright.config.ts`) extend suwgate's presets and keep only the app's paths, features and entry points.
 
-An agent that cannot pass a guard must not be able to change it: the edit hook refuses `suwgate.yml`, `layers.json`, `Myapp.Gate/`,
-the hooks, the workflows and the lint, type and build configs (suwgate's defaults; `Myapp.Gate/` is this app's line in `settings.hooks.protected`). The owner lifts it for one session with `ALLOW_GATE_EDIT=1 claude`.
+A change of the gate is a pull request of its own, never mixed with product code: the `gate-changes` guard refuses a branch that changes
+both `suwgate.yml`, `layers.json`, `Myapp.Gate/`, the hooks, the workflows or the lint, type and build configs (suwgate's defaults; `Myapp.Gate/`
+is this app's line in `settings.gate-changes.files`) and product code.
 
 ## What the gate forbids
 

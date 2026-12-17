@@ -4,8 +4,9 @@ directories:
 settings:
   docs-paths:
     ignore: [Myapp.Web/node_modules/, NNNN_snake_case.sql]
+  gate-changes:
+    files: [Myapp.Gate/**]
   hooks:
-    protected: [Myapp.Gate/**]
     generated:
       - path: "**/openapi.d.ts"
         command: just api-types

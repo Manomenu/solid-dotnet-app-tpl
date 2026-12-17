@@ -76,17 +76,18 @@ checkout's test database: run them after `eval "$(Myapp.Web/node_modules/.bin/su
 
 ## Claude Code hooks
 
-`.claude/settings.json` runs `suwgate hook stop` when Claude stops: the quick gate, which blocks the stop while it fails (the loop is
-cut after one retry), skipped when nothing changed since it last passed. The quick gate has a budget of 20 seconds and fails above it;
+`.claude/settings.json` runs `suwgate hook stop` when Claude stops after a turn that left uncommitted changes: the quick gate, which blocks the stop while it fails (the loop is
+cut after one retry), skipped when nothing changed since it last passed. The quick gate has a budget of 20 seconds and warns above it, staying green;
 `SUWGATE_QUICK_LIMIT=<seconds>` raises it on a machine that is slow across the board. It costs what the change costs: the repository
 guards, plus build, csharpier, the .NET guards of `Myapp.Gate`, eslint, tsc and shellcheck only for what differs from where the branch
 left `master` (committed or not, and new files). No database and no other tests; they and the acceptance criteria run in the full gate.
 
-`suwgate hook guard-edit` refuses an agent's edit of the gate and of generated files with a message saying what to run, and of a
-migration that already exists. A characterization recording is the agent's to write the first time, fixes included; one git already
+`suwgate hook guard-edit` refuses an agent's edit of generated files with a message saying what to run, and of a
+migration that already exists; an edit of the gate passes, with a note when it puts the gate and product code on one branch, which
+the `gate-changes` guard refuses (`settings.gate-changes.files` in `suwgate.yml` adds `Myapp.Gate/` to the gate's files). A characterization recording is the agent's to write the first time, fixes included; one git already
 tracks is the owner's. `settings.hooks` in `suwgate.yml` adds this repository's own files to its lists.
 
-`.githooks/pre-commit` runs `suwgate hook pre-commit`: gitleaks on what is being committed, then the quick gate. The full gate and CI
+`.githooks/pre-commit` runs `suwgate hook pre-commit`: gitleaks on what is being committed, Prettier on the fully staged files, then the quick gate. The full gate and CI
 run gitleaks too, but a secret found after the push is already on GitHub and in every clone.
 
 ## Personal agent rules

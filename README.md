@@ -132,9 +132,8 @@ property of `Directory.Build.props`. A kind of its own goes into a criteria.json
 
 **How it runs.** The `criteria` step runs `vdoc.py criteria` of the
 [suwagent plugin](https://github.com/Manomenu/suwalski-agent-plugin), downloaded at the commit and SHA-256 suwgate pins (into
-`~/.cache/suwagent/`), the same on a laptop and in CI; without a network the step is a SKIP locally and a failure in CI. Agents
-cannot edit the gate, the hooks or the lint configs (a Claude Code hook refuses it); to change them with an agent, start it with
-`ALLOW_GATE_EDIT=1 claude`.
+`~/.cache/suwagent/`), the same on a laptop and in CI; without a network the step is a SKIP locally and a failure in CI. A change
+of the gate, the hooks or the lint configs goes in a pull request of its own, never with product code (the `gate-changes` guard).
 
 What it cannot see: whether a guardrail would really fail when the behaviour breaks.
 `/suwagent:visual-guardrails` checks that before a merge.

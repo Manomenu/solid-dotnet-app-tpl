@@ -6,6 +6,7 @@
   <ItemGroup Label="gate">
     <PackageVersion Include="Suwgate.Architecture" Version="0.4.1" />
     <PackageVersion Include="Suwgate.Database" Version="0.4.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
   <ItemGroup Label="server">
     <PackageVersion Include="Suwbackkit.Server" Version="0.5.2" />

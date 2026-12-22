@@ -9,6 +9,7 @@
     <PackageReference Update="Suwgate.Architecture" IncludeAssets="all" />
     <PackageReference Include="Suwgate.Database" />
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 
   <ItemGroup>
